@@ -37,7 +37,9 @@
           "color": "#0b2a5b",
           "defaultChannel": "movement"
         }
-      ]
+      ],
+      "expo-status-bar",
+      "expo-web-browser"
     ]
   }
 }
