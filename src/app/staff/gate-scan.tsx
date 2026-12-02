@@ -9,7 +9,7 @@ import { getSession } from '../../lib/session';
 import { gateConfirm, gateVerify, GateError, photoUrl, type GateExit } from '../../services/movementApi';
 import { theme } from '../../theme';
 
-// Gate scanner for staff/admin (decision D4, revised 2026-11-11): scan the student's exit QR,
+// Gate scanner for staff (decision D4, revised 2026-11-11): scan the student's exit QR,
 // compare the photo with the person at the gate, then confirm the exit or return.
 // Needs the Staff Portal's Gate Verification page granted to the staff member's group.
 

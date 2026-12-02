@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type AppSession = {
   token: string;
-  role: 'student' | 'staff' | 'admin';
+  role: 'student' | 'staff';
   /** True when the session came from the developer role preview (no Google sign-in). */
   preview?: boolean;
   user: {
@@ -24,7 +24,10 @@ export async function getSession(): Promise<AppSession | null> {
   const value = await AsyncStorage.getItem(SESSION_KEY);
   if (!value) return null;
   try {
-    return JSON.parse(value) as AppSession;
+    const session = JSON.parse(value) as Omit<AppSession, 'role'> & { role: string };
+    // Sessions saved before 2026-12-02 may say "admin": admins are staff now.
+    if (session.role === 'admin') session.role = 'staff';
+    return session as AppSession;
   } catch {
     return null;
   }

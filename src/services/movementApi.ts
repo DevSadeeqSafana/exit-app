@@ -9,7 +9,8 @@ export const API_BASE_URL = (() => {
   return 'http://localhost:4480';
 })();
 
-export type AuthRole = 'student' | 'staff' | 'admin';
+// Two user types (2026-12-02). What staff can do comes from their Staff Portal page grants.
+export type AuthRole = 'student' | 'staff';
 
 /**
  * An error from the movement API, with the server's `code` when it sent one:
@@ -63,7 +64,7 @@ type SessionResponse = { success: boolean; role: AuthRole; token: string; user: 
 
 /**
  * Google sign-in with the Google ID token. The backend verifies it is for this app,
- * finds the account by its email (student first, then staff; admin when IsAdmin) and
+ * finds the account by its email (student first, then staff) and
  * returns the `role`.
  */
 export async function login(idToken: string) {
@@ -86,7 +87,7 @@ export async function devPreviewLogin(input: { identifier: string } | { sample: 
   });
 }
 
-/** `canScanGate`: staff/admin hold the Gate Verification grant and may use the gate scanner. */
+/** `canScanGate`: staff who hold the Gate Verification grant may use the gate scanner. */
 /** The signed-in student, as the university holds them. */
 export type StudentProfile = {
   StudentID: string;
@@ -201,7 +202,7 @@ export async function generateExitQr(token: string, exitId: string) {
 }
 
 /* ------------------------------- Gate scanner -------------------------------- */
-// Staff/admin with the Gate Verification grant scan the student's exit QR.
+// Staff with the Gate Verification grant scan the student's exit QR.
 
 export type GateExit = {
   id: string;
@@ -262,7 +263,7 @@ async function gateRequest<T>(path: string, token: string, qrValue: string): Pro
 
 export const photoUrl = (photoPath?: string | null) => (photoPath ? `${API_BASE_URL.replace(/\/$/, '')}/${photoPath}` : null);
 
-/* ------------------------------ Staff / admin views ------------------------------ */
+/* --------------------------------- Staff views --------------------------------- */
 // Requests are decided in the Staff Portal.
 
 export async function getBusList(token: string) {
@@ -387,7 +388,7 @@ export async function getMyBusTrips(token: string) {
 }
 
 /* ------------------------------- Off campus (staff) ------------------------------- */
-// Staff/admin with the Off Campus page grant (features plan, Phase 5). Read-only.
+// Staff with the Off Campus page grant (features plan, Phase 5). Read-only.
 
 export type OffCampusStudent = {
   exitId: string;

@@ -12,6 +12,7 @@ import {
   ListCard,
   Section,
   StatRow,
+  StatusBreakdown,
   formatDateTime,
   statusTone
 } from '../../components/dashboard';
@@ -20,10 +21,13 @@ import { signOut } from '../../lib/signOut';
 import { getBusList, getDashboard, getExitRequests, getOffCampus } from '../../services/movementApi';
 import { theme } from '../../theme';
 
-// Operations view. Exit requests are approved or rejected in the Staff Portal (D3).
-// Staff with the Gate Verification grant scan students' exit QR codes here (Gate scanner).
+// Staff view (one staff user type since 2026-12-02; it includes what the admin view had).
+// Exit requests are approved or rejected in the Staff Portal (D3). What else a staff member
+// sees comes from their page grants: Gate Verification (Scan QR), Bus Boarding (Bus trips),
+// Off Campus (Off campus now).
 
 const isStatus = (item: any, status: string) => String(item?.status || '').toLowerCase() === status;
+const STATUSES = ['Pending', 'Approved', 'Verified', 'Returned', 'Rejected', 'Cancelled'];
 
 export default function StaffDashboard() {
   const [name, setName] = useState('Staff');
@@ -35,6 +39,7 @@ export default function StaffDashboard() {
   const [canScan, setCanScan] = useState(false);
   const [canRunBus, setCanRunBus] = useState(false);
   const [offCampus, setOffCampus] = useState<{ count: number; overdue: number } | null>(null);
+  const [approvedToday, setApprovedToday] = useState(0);
   const active = useRef(true);
 
   const load = useCallback(async () => {
@@ -54,6 +59,7 @@ export default function StaffDashboard() {
     ]);
     if (!active.current) return;
     setCanScan(Boolean(dash.canScanGate));
+    setApprovedToday(Number(dash.dashboard?.summary?.approvedToday || 0));
     setCanRunBus(Boolean(dash.canStartBusTrip));
     if (dash.canSeeOffCampus) {
       const oc = await getOffCampus(session.token).catch(() => null);
@@ -85,6 +91,7 @@ export default function StaffDashboard() {
   const pending = items.filter((item) => isStatus(item, 'pending'));
   const others = items.filter((item) => !isStatus(item, 'pending')).slice(0, 5);
   const activeBuses = buses.filter((bus) => !isStatus(bus, 'completed'));
+  const counts = Object.fromEntries(STATUSES.map((status) => [status, items.filter((item) => isStatus(item, status.toLowerCase())).length]));
 
   return (
     <DashboardScreen
@@ -92,7 +99,7 @@ export default function StaffDashboard() {
       onRefresh={onRefresh}
       header={
         <DashboardHeader
-          eyebrow="Operations desk"
+          eyebrow="Staff"
           name={name}
           preview={preview}
           onSignOut={handleSignOut}
@@ -133,11 +140,18 @@ export default function StaffDashboard() {
         <StatRow
           items={[
             { icon: 'hourglass-outline', label: 'Pending exits', value: pending.length, color: theme.colors.amber },
-            { icon: 'return-down-back-outline', label: 'Returns', value: items.filter((item) => isStatus(item, 'returned')).length, color: theme.colors.emerald },
+            { icon: 'checkmark-done-outline', label: 'Approved today', value: approvedToday, color: theme.colors.emerald },
             { icon: 'bus-outline', label: 'Active buses', value: activeBuses.length, color: theme.colors.navySoft }
           ]}
         />
       </Section>
+
+      <ActionListItem
+        icon="bar-chart-outline"
+        title="Movement reports"
+        caption="Exits, returns, pending approvals and bus trips"
+        onPress={() => router.push('/staff/reports')}
+      />
 
       <Section title="Awaiting a decision" subtitle={pending.length ? `${pending.length} pending · decide in the Staff Portal` : undefined}>
         {pending.length === 0 ? (
@@ -158,6 +172,14 @@ export default function StaffDashboard() {
               />
             );
           })
+        )}
+      </Section>
+
+      <Section title="Exit status mix" subtitle={items.length ? `${items.length} recent` : undefined}>
+        {items.length === 0 ? (
+          <EmptyState icon="document-text-outline" title="No exit requests yet" message="Status distribution appears once students start submitting requests." />
+        ) : (
+          <StatusBreakdown counts={counts} />
         )}
       </Section>
 

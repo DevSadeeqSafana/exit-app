@@ -6,7 +6,7 @@ import { getSession } from '../../lib/session';
 import { getBusList, getReports } from '../../services/movementApi';
 import { theme } from '../../theme';
 
-export default function AdminReportsScreen() {
+export default function StaffReportsScreen() {
   const [reports, setReports] = useState<any>({});
   const [buses, setBuses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);

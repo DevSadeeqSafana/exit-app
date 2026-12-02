@@ -37,13 +37,14 @@ const configuredClientId = Platform.select({
 // Hidden unless EXPO_PUBLIC_DEV_ROLE_PREVIEW=true; the backend must also allow it.
 const devRolePreviewEnabled = process.env.EXPO_PUBLIC_DEV_ROLE_PREVIEW === 'true';
 
-type LoginResult = { success: boolean; role?: AuthRole; token: string; user: any };
+type LoginResult = { success: boolean; role?: AuthRole | 'admin'; token: string; user: any };
 
-const KNOWN_ROLES: AuthRole[] = ['student', 'staff', 'admin'];
+const KNOWN_ROLES: AuthRole[] = ['student', 'staff'];
 
 // The role comes from the backend, which detects it from the account email.
 async function startSession(result: LoginResult, preview = false) {
-  const role = result.role;
+  // An older server may still answer "admin": that is staff.
+  const role: AuthRole | undefined = result.role === 'admin' ? 'staff' : result.role;
   if (!result.success || !result.token || !role || !KNOWN_ROLES.includes(role)) {
     throw new Error('The server could not create a movement session.');
   }
@@ -62,14 +63,13 @@ async function startSession(result: LoginResult, preview = false) {
   });
 
   // `as const`: expo-router's typed routes accept only known paths.
-  const destination = role === 'student' ? ('/student/dashboard' as const) : role === 'staff' ? ('/staff/dashboard' as const) : ('/admin/dashboard' as const);
+  const destination = role === 'student' ? ('/student/dashboard' as const) : ('/staff/dashboard' as const);
   router.replace(destination);
 }
 
 const SAMPLE_ACCOUNTS: { id: AuthRole; label: string }[] = [
   { id: 'student', label: 'Student' },
-  { id: 'staff', label: 'Staff' },
-  { id: 'admin', label: 'Admin' }
+  { id: 'staff', label: 'Staff' }
 ];
 
 function DevPreview() {
