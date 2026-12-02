@@ -1,6 +1,6 @@
-import { Alert } from 'react-native';
 import { cancelExitRequest } from '../services/movementApi';
 import { getSession } from './session';
+import { appAlert } from '../components/AppDialog';
 
 /**
  * Asks the student to confirm, then cancels the request. `onDone` runs afterwards whether
@@ -8,7 +8,7 @@ import { getSession } from './session';
  */
 export function confirmCancelExit(item: { id: string; status: string; route?: string }, onDone: () => void) {
   const approved = item.status === 'Approved';
-  Alert.alert(
+  appAlert(
     'Cancel this request?',
     approved
       ? 'Your approval will be withdrawn and its QR code will stop working at the gate. You can make a new request later.'
@@ -23,9 +23,9 @@ export function confirmCancelExit(item: { id: string; status: string; route?: st
             const session = await getSession();
             if (!session) return;
             const res = await cancelExitRequest(session.token, item.id);
-            Alert.alert('Request cancelled', res.message || 'Your request has been cancelled.');
+            appAlert('Request cancelled', res.message || 'Your request has been cancelled.');
           } catch (error) {
-            Alert.alert('Could not cancel', error instanceof Error ? error.message : 'Please try again.');
+            appAlert('Could not cancel', error instanceof Error ? error.message : 'Please try again.');
           } finally {
             onDone();
           }

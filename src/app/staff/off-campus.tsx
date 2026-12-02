@@ -1,12 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Image, Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { EmptyState, InfoNote, LoadingBlock, Section, StatRow, SubScreen, initials } from '../../components/dashboard';
 import { formatClock, formatMinutes } from '../../components/exitBanners';
 import { getSession } from '../../lib/session';
 import { getOffCampus, photoUrl, type OffCampusStudent } from '../../services/movementApi';
 import { theme } from '../../theme';
+import { appAlert } from '../../components/AppDialog';
 
 // Who is off campus now, longest out first (features plan, Phase 5). Read-only, for staff
 // whose group has the Off Campus page granted. "Mark returned" stays on the Staff Portal.
@@ -32,7 +33,7 @@ export default function OffCampusScreen() {
   }, []);
 
   const reportError = (error: unknown) =>
-    Alert.alert('Unable to load', error instanceof Error ? error.message : 'Please try again.');
+    appAlert('Unable to load', error instanceof Error ? error.message : 'Please try again.');
 
   useFocusEffect(useCallback(() => {
     load().catch(reportError).finally(() => setLoading(false));
@@ -97,7 +98,7 @@ function StudentRow({ student }: { student: OffCampusStudent }) {
   const [failed, setFailed] = useState(false);
   const uri = photoUrl(student.photoPath);
   const call = () => {
-    if (student.phone) Linking.openURL(`tel:${student.phone}`).catch(() => Alert.alert('Cannot call', student.phone || ''));
+    if (student.phone) Linking.openURL(`tel:${student.phone}`).catch(() => appAlert('Cannot call', student.phone || ''));
   };
   return (
     <View style={[styles.card, student.overdue && styles.cardOverdue]}>

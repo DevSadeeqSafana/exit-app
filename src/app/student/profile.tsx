@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import {
   Card,
   InfoNote,
@@ -17,6 +17,7 @@ import { getSession } from '../../lib/session';
 import { signOut as signOutAndClear } from '../../lib/signOut';
 import { getMe, photoUrl, type StudentProfile } from '../../services/movementApi';
 import { theme } from '../../theme';
+import { appAlert } from '../../components/AppDialog';
 
 const c = theme.colors;
 
@@ -48,7 +49,7 @@ export default function StudentProfileScreen() {
   }, []);
 
   const reportError = (error: unknown) =>
-    Alert.alert('Unable to load your profile', error instanceof Error ? error.message : 'Please try again.');
+    appAlert('Unable to load your profile', error instanceof Error ? error.message : 'Please try again.');
 
   useFocusEffect(useCallback(() => {
     load().catch(reportError).finally(() => setLoading(false));
@@ -61,14 +62,14 @@ export default function StudentProfileScreen() {
   };
 
   const signOut = () =>
-    Alert.alert('Sign out?', 'You will need to sign in again with your university Google account.', [
+    appAlert('Sign out?', 'You will need to sign in again with your university Google account.', [
       { text: 'Stay signed in', style: 'cancel' },
       {
         text: 'Sign out',
         style: 'destructive',
         onPress: () => { signOutAndClear(); }
       }
-    ]);
+    ], { icon: 'log-out-outline' });
 
   const name = profile?.name || [profile?.FirstName, profile?.Surname].filter(Boolean).join(' ') || 'Student';
   const course = courseName(profile?.StudentCourse);

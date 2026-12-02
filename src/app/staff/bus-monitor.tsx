@@ -1,10 +1,10 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
 import { EmptyState, ListCard, LoadingBlock, Section, StatRow, SubScreen, statusTone } from '../../components/dashboard';
 import { getSession } from '../../lib/session';
 import { getBusList } from '../../services/movementApi';
 import { theme } from '../../theme';
+import { appAlert } from '../../components/AppDialog';
 
 const isStatus = (bus: any, status: string) => String(bus?.status || '').toLowerCase() === status;
 
@@ -24,7 +24,7 @@ export default function BusMonitorScreen() {
   }, []);
 
   const reportError = (error: unknown) =>
-    Alert.alert('Unable to load buses', error instanceof Error ? error.message : 'Please try again.');
+    appAlert('Unable to load buses', error instanceof Error ? error.message : 'Please try again.');
 
   useFocusEffect(useCallback(() => {
     load().catch(reportError).finally(() => setLoading(false));

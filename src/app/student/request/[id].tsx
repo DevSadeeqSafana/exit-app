@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   Card,
   CardButton,
@@ -20,6 +20,7 @@ import { confirmCancelExit } from '../../../lib/cancelExit';
 import { getSession } from '../../../lib/session';
 import { ApiError, getExitRequest, type ExitRequest, type TimelineStep } from '../../../services/movementApi';
 import { theme } from '../../../theme';
+import { appAlert } from '../../../components/AppDialog';
 
 const c = theme.colors;
 
@@ -75,7 +76,7 @@ export default function ExitRequestDetailScreen() {
   }, [exitId]);
 
   const reportError = (error: unknown) =>
-    Alert.alert('Unable to load request', error instanceof Error ? error.message : 'Please try again.');
+    appAlert('Unable to load request', error instanceof Error ? error.message : 'Please try again.');
 
   useFocusEffect(useCallback(() => {
     load().catch(reportError).finally(() => setLoading(false));

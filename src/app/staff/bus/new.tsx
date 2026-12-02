@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   Card,
   ChipGroup,
@@ -15,6 +15,7 @@ import {
 import { getSession } from '../../../lib/session';
 import { getBusStations, startBusTrip } from '../../../services/movementApi';
 import { theme } from '../../../theme';
+import { appAlert } from '../../../components/AppDialog';
 
 // Start a bus trip: From, To and the bus details. The trip opens in Boarding and the
 // next screen shows the boarding QR.
@@ -49,7 +50,7 @@ export default function NewBusTripScreen() {
 
   useFocusEffect(useCallback(() => {
     load()
-      .catch((error) => Alert.alert('Unable to load stations', error instanceof Error ? error.message : 'Please try again.'))
+      .catch((error) => appAlert('Unable to load stations', error instanceof Error ? error.message : 'Please try again.'))
       .finally(() => setLoading(false));
   }, [load]));
 
@@ -66,7 +67,7 @@ export default function NewBusTripScreen() {
 
   const submit = async () => {
     if (problem) {
-      Alert.alert('Check the trip', problem);
+      appAlert('Check the trip', problem);
       return;
     }
     const session = await getSession();
@@ -85,7 +86,7 @@ export default function NewBusTripScreen() {
       });
       router.replace({ pathname: '/staff/bus/[id]', params: { id: String(res.trip.id) } });
     } catch (error) {
-      Alert.alert('Trip not started', error instanceof Error ? error.message : 'Please try again.');
+      appAlert('Trip not started', error instanceof Error ? error.message : 'Please try again.');
     } finally {
       setSaving(false);
     }

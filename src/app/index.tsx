@@ -2,22 +2,12 @@ import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View
-} from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { saveSession } from '../lib/session';
 import { devPreviewLogin, login, type AuthRole } from '../services/movementApi';
 import { theme } from '../theme';
+import { appAlert } from '../components/AppDialog';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -82,7 +72,7 @@ function DevPreview() {
       const result = await devPreviewLogin(input);
       await startSession(result, true);
     } catch (error) {
-      Alert.alert('Preview sign-in failed', error instanceof Error ? error.message : 'Unable to start a preview session.');
+      appAlert('Preview sign-in failed', error instanceof Error ? error.message : 'Unable to start a preview session.');
     } finally {
       setLoading(null);
     }
@@ -91,7 +81,7 @@ function DevPreview() {
   const continueWithEmail = () => {
     const value = identifier.trim();
     if (!value) {
-      Alert.alert('Email required', 'Enter a university email, or pick a sample account below.');
+      appAlert('Email required', 'Enter a university email, or pick a sample account below.');
       return;
     }
     run('email', { identifier: value });
@@ -139,14 +129,14 @@ function GoogleSignInButton({ clientId }: { clientId: string }) {
   useEffect(() => {
     if (!response) return;
     if (response.type === 'error') {
-      Alert.alert('Google sign-in failed', response.error?.message || 'Google could not complete sign-in. Please try again.');
+      appAlert('Google sign-in failed', response.error?.message || 'Google could not complete sign-in. Please try again.');
       return;
     }
     if (response.type !== 'success') return;
 
     const idToken = response.params?.id_token || response.authentication?.idToken;
     if (!idToken) {
-      Alert.alert('Google sign-in failed', 'Google did not return an ID token. Please try again.');
+      appAlert('Google sign-in failed', 'Google did not return an ID token. Please try again.');
       return;
     }
     if (processedIdToken.current === idToken) return;
@@ -158,7 +148,7 @@ function GoogleSignInButton({ clientId }: { clientId: string }) {
         const result = await login(idToken);
         await startSession(result);
       } catch (error) {
-        Alert.alert('Sign-in failed', error instanceof Error ? error.message : 'Unable to sign in right now.');
+        appAlert('Sign-in failed', error instanceof Error ? error.message : 'Unable to sign in right now.');
       } finally {
         setLoading(false);
       }
@@ -169,7 +159,7 @@ function GoogleSignInButton({ clientId }: { clientId: string }) {
 
   const handleGoogleSignIn = async () => {
     if (!request) {
-      Alert.alert('Google sign-in unavailable', 'The sign-in request could not be initialized. Check the Google OAuth client configuration.');
+      appAlert('Google sign-in unavailable', 'The sign-in request could not be initialized. Check the Google OAuth client configuration.');
       return;
     }
 
@@ -177,7 +167,7 @@ function GoogleSignInButton({ clientId }: { clientId: string }) {
     try {
       await promptAsync();
     } catch (error) {
-      Alert.alert('Google sign-in failed', error instanceof Error ? error.message : 'Unable to open Google sign-in.');
+      appAlert('Google sign-in failed', error instanceof Error ? error.message : 'Unable to open Google sign-in.');
     }
   };
 
@@ -190,7 +180,7 @@ function GoogleSignInButton({ clientId }: { clientId: string }) {
 
 export default function LoginScreen() {
   const missingClientId = () => {
-    Alert.alert(
+    appAlert(
       'Google sign-in is not configured',
       `Set EXPO_PUBLIC_GOOGLE_${Platform.OS === 'ios' ? 'IOS' : Platform.OS === 'android' ? 'ANDROID' : 'WEB'}_CLIENT_ID in the app's .env.local, then restart with npx expo start -c.`
     );

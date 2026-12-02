@@ -1,9 +1,9 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
 import { Card, ChipGroup, FormField, InfoNote, LoadingBlock, PrimaryButton, Section, SubScreen } from '../../components/dashboard';
 import { getSession } from '../../lib/session';
 import { ApiError, createExitRequest, getExitOptions, type ExitOptions } from '../../services/movementApi';
+import { appAlert } from '../../components/AppDialog';
 
 const COMMON_ROUTES = ['Hostel → Campus', 'Campus → Hostel', 'Campus → Off-campus', 'Hostel → Off-campus'];
 
@@ -54,7 +54,7 @@ export default function ExitRequestScreen() {
 
   const submit = async () => {
     if (!canSubmit) {
-      Alert.alert(
+      appAlert(
         'Missing details',
         hasList ? 'Choose a route and a destination, and tell us the reason for your exit.' : 'Please choose a route and tell us the reason for your exit.'
       );
@@ -69,7 +69,7 @@ export default function ExitRequestScreen() {
     try {
       setLoading(true);
       const result = await createExitRequest(session.token, route.trim(), reason.trim(), destination.trim() || 'Campus');
-      Alert.alert(
+      appAlert(
         'Request submitted',
         result.exit?.id
           ? `Request ${result.exit.id} is waiting for approval. You'll see the decision here, and your exit QR once it's approved.`
@@ -79,10 +79,10 @@ export default function ExitRequestScreen() {
     } catch (error) {
       // outside_hours / destination / open_request: the server's message explains the rule.
       if (error instanceof ApiError && ['outside_hours', 'destination', 'open_request'].includes(error.code || '')) {
-        Alert.alert('Request not allowed', error.message);
+        appAlert('Request not allowed', error.message);
         loadOptions();
       } else {
-        Alert.alert('Unable to submit', error instanceof Error ? error.message : 'Please try again later.');
+        appAlert('Unable to submit', error instanceof Error ? error.message : 'Please try again later.');
       }
     } finally {
       setLoading(false);

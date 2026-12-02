@@ -3,8 +3,9 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { registerPushToken, removePushToken, type ExitRequest } from '../services/movementApi';
+import { appAlert } from '../components/AppDialog';
 
 // Student notifications (features plan, Phase 6):
 //   - remote push from the server when the Staff Portal approves or rejects a request
@@ -57,7 +58,7 @@ async function ensurePermission(): Promise<boolean> {
   await AsyncStorage.setItem(ASKED_KEY, '1');
 
   const agreed = await new Promise<boolean>((resolve) =>
-    Alert.alert(
+    appAlert(
       'Get notified?',
       'CUA Movement can tell you as soon as your exit request is approved or rejected, and remind you before your return time.',
       [

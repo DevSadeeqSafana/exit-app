@@ -1,6 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 import {
   ActionRow,
   ActionTile,
@@ -22,6 +21,7 @@ import { signOut } from '../../lib/signOut';
 import { confirmCancelExit } from '../../lib/cancelExit';
 import { getDashboard, getExitRequests, getMyBusTrips, type MyBusTrip } from '../../services/movementApi';
 import { theme } from '../../theme';
+import { appAlert } from '../../components/AppDialog';
 
 export default function StudentDashboard() {
   const [name, setName] = useState('Student');
@@ -63,7 +63,7 @@ export default function StudentDashboard() {
   }, []);
 
   const reportError = (error: unknown) =>
-    Alert.alert('Unable to load movement', error instanceof Error ? error.message : 'Please try again.');
+    appAlert('Unable to load movement', error instanceof Error ? error.message : 'Please try again.');
 
   useFocusEffect(useCallback(() => {
     active.current = true;

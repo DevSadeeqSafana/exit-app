@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import {
   Card,
@@ -17,6 +17,7 @@ import {
 import { getSession } from '../../lib/session';
 import { generateExitQr, getExitRequests, type ExitRequest } from '../../services/movementApi';
 import { theme } from '../../theme';
+import { appAlert } from '../../components/AppDialog';
 
 // The student's exit / return QR (decision D2): security scans it on the Staff Portal's
 // Gate Verification page. A code works once and lasts 5 minutes, so it is renewed
@@ -127,7 +128,7 @@ export default function StudentQrScreen() {
         const chosen = pick(list);
         if (chosen) loadQr(chosen.id);
       })
-      .catch((error) => Alert.alert('Unable to load your requests', error instanceof Error ? error.message : 'Please try again.'))
+      .catch((error) => appAlert('Unable to load your requests', error instanceof Error ? error.message : 'Please try again.'))
       .finally(() => setLoading(false));
     const poll = setInterval(checkStatus, STATUS_POLL_MS);
     return () => {
@@ -150,7 +151,7 @@ export default function StudentQrScreen() {
       const chosen = pick(list);
       if (chosen && !confirmed) await loadQr(chosen.id);
     } catch (error) {
-      Alert.alert('Unable to refresh', error instanceof Error ? error.message : 'Please try again.');
+      appAlert('Unable to refresh', error instanceof Error ? error.message : 'Please try again.');
     }
     setRefreshing(false);
   };

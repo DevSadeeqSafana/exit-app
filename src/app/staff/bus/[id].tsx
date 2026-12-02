@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import {
   Card,
@@ -29,6 +29,7 @@ import {
   type BusTrip
 } from '../../../services/movementApi';
 import { theme } from '../../../theme';
+import { appAlert } from '../../../components/AppDialog';
 
 // The live trip screen (features plan, Phase 4c):
 //   Boarding    boarding QR (changes every 10 s) + students who scanned; Depart closes boarding
@@ -77,7 +78,7 @@ export default function BusTripScreen() {
   useFocusEffect(useCallback(() => {
     setFocused(true);
     loadTrip()
-      .catch((error) => Alert.alert('Unable to load the trip', error instanceof Error ? error.message : 'Please try again.'))
+      .catch((error) => appAlert('Unable to load the trip', error instanceof Error ? error.message : 'Please try again.'))
       .finally(() => setLoading(false));
     const timer = setInterval(() => { loadTrip().catch(() => {}); }, LIST_REFRESH_MS);
     return () => {
@@ -124,7 +125,7 @@ export default function BusTripScreen() {
       setTrip(res.trip);
       setPassengers(res.passengers || []);
     } catch (error) {
-      Alert.alert('Not done', error instanceof Error ? error.message : 'Please try again.');
+      appAlert('Not done', error instanceof Error ? error.message : 'Please try again.');
       loadTrip().catch(() => {});
     } finally {
       setBusy(false);
@@ -137,7 +138,7 @@ export default function BusTripScreen() {
   const removed = passengers.filter((p) => p.status === 'Removed');
 
   const depart = () =>
-    Alert.alert('Depart now?', `Boarding closes. ${boardedList.length} student${boardedList.length === 1 ? '' : 's'} on board.`, [
+    appAlert('Depart now?', `Boarding closes. ${boardedList.length} student${boardedList.length === 1 ? '' : 's'} on board.`, [
       { text: 'Not yet', style: 'cancel' },
       { text: 'Depart', onPress: () => run((t) => changeBusTrip(t, tripId, 'depart')) }
     ]);
@@ -150,14 +151,14 @@ export default function BusTripScreen() {
       await getBusCode(t, tripId, 'arrival'); // moves the trip to Arrived
       await loadTrip();
     } catch (error) {
-      Alert.alert('Not done', error instanceof Error ? error.message : 'Please try again.');
+      appAlert('Not done', error instanceof Error ? error.message : 'Please try again.');
     } finally {
       setBusy(false);
     }
   };
 
   const endTrip = () =>
-    Alert.alert(
+    appAlert(
       'End this trip?',
       notYet.length
         ? `${notYet.length} student${notYet.length === 1 ? ' has' : 's have'} not scanned on getting off. They will be recorded as "No arrival scan".`
@@ -169,7 +170,7 @@ export default function BusTripScreen() {
     );
 
   const removePassenger = (p: BusPassenger) =>
-    Alert.alert('Not on this bus?', `${p.name} (${p.studentId}) will be removed from the trip. This is recorded with your name.`, [
+    appAlert('Not on this bus?', `${p.name} (${p.studentId}) will be removed from the trip. This is recorded with your name.`, [
       { text: 'Keep', style: 'cancel' },
       { text: 'Remove', style: 'destructive', onPress: () => run((t) => removeBusPassenger(t, tripId, p.studentId)) }
     ]);

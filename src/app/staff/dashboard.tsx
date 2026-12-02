@@ -1,6 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 import {
   ActionListItem,
   ActionRow,
@@ -20,6 +19,7 @@ import { getSession } from '../../lib/session';
 import { signOut } from '../../lib/signOut';
 import { getBusList, getDashboard, getExitRequests, getOffCampus } from '../../services/movementApi';
 import { theme } from '../../theme';
+import { appAlert } from '../../components/AppDialog';
 
 // Staff view (one staff user type since 2026-12-02; it includes what the admin view had).
 // Exit requests are approved or rejected in the Staff Portal (D3). What else a staff member
@@ -39,7 +39,8 @@ export default function StaffDashboard() {
   const [canScan, setCanScan] = useState(false);
   const [canRunBus, setCanRunBus] = useState(false);
   const [offCampus, setOffCampus] = useState<{ count: number; overdue: number } | null>(null);
-  const [approvedToday, setApprovedToday] = useState(0);
+  // Institution-wide figures from the server (the request list below holds only the latest 50).
+  const [totals, setTotals] = useState({ outstandingExits: 0, approvedToday: 0, activeBuses: 0 });
   const active = useRef(true);
 
   const load = useCallback(async () => {
@@ -59,7 +60,12 @@ export default function StaffDashboard() {
     ]);
     if (!active.current) return;
     setCanScan(Boolean(dash.canScanGate));
-    setApprovedToday(Number(dash.dashboard?.summary?.approvedToday || 0));
+    const summary = dash.dashboard?.summary || {};
+    setTotals({
+      outstandingExits: Number(summary.outstandingExits || 0),
+      approvedToday: Number(summary.approvedToday || 0),
+      activeBuses: Number(summary.activeBuses || 0)
+    });
     setCanRunBus(Boolean(dash.canStartBusTrip));
     if (dash.canSeeOffCampus) {
       const oc = await getOffCampus(session.token).catch(() => null);
@@ -72,7 +78,7 @@ export default function StaffDashboard() {
   }, []);
 
   const reportError = (error: unknown) =>
-    Alert.alert('Unable to load dashboard', error instanceof Error ? error.message : 'Please try again.');
+    appAlert('Unable to load dashboard', error instanceof Error ? error.message : 'Please try again.');
 
   useFocusEffect(useCallback(() => {
     active.current = true;
@@ -90,7 +96,6 @@ export default function StaffDashboard() {
 
   const pending = items.filter((item) => isStatus(item, 'pending'));
   const others = items.filter((item) => !isStatus(item, 'pending')).slice(0, 5);
-  const activeBuses = buses.filter((bus) => !isStatus(bus, 'completed'));
   const counts = Object.fromEntries(STATUSES.map((status) => [status, items.filter((item) => isStatus(item, status.toLowerCase())).length]));
 
   return (
@@ -139,9 +144,9 @@ export default function StaffDashboard() {
       <Section title="Today at a glance">
         <StatRow
           items={[
-            { icon: 'hourglass-outline', label: 'Pending exits', value: pending.length, color: theme.colors.amber },
-            { icon: 'checkmark-done-outline', label: 'Approved today', value: approvedToday, color: theme.colors.emerald },
-            { icon: 'bus-outline', label: 'Active buses', value: activeBuses.length, color: theme.colors.navySoft }
+            { icon: 'hourglass-outline', label: 'Outstanding', value: totals.outstandingExits, color: theme.colors.amber },
+            { icon: 'checkmark-done-outline', label: 'Approved today', value: totals.approvedToday, color: theme.colors.emerald },
+            { icon: 'bus-outline', label: 'Active buses', value: totals.activeBuses, color: theme.colors.navySoft }
           ]}
         />
       </Section>

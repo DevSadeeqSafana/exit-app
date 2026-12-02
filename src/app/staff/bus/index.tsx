@@ -1,6 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
 import {
   EmptyState,
   InfoNote,
@@ -14,6 +13,7 @@ import {
 } from '../../../components/dashboard';
 import { getSession } from '../../../lib/session';
 import { getBusTrips, type BusTrip } from '../../../services/movementApi';
+import { appAlert } from '../../../components/AppDialog';
 
 // Bus trips for staff with the Bus Boarding grant: open trips (anyone with the grant can
 // continue one, for example at the destination) and today's finished trips.
@@ -41,7 +41,7 @@ export default function BusTripsScreen() {
   }, []);
 
   const reportError = (error: unknown) =>
-    Alert.alert('Unable to load bus trips', error instanceof Error ? error.message : 'Please try again.');
+    appAlert('Unable to load bus trips', error instanceof Error ? error.message : 'Please try again.');
 
   useFocusEffect(useCallback(() => {
     load().catch(reportError).finally(() => setLoading(false));

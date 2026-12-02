@@ -1,6 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
 import {
   CardButton,
   CardFooter,
@@ -16,6 +15,7 @@ import {
 import { getSession } from '../../lib/session';
 import { confirmCancelExit } from '../../lib/cancelExit';
 import { getExitRequests, getMyBusTrips, type MyBusTrip } from '../../services/movementApi';
+import { appAlert } from '../../components/AppDialog';
 
 export default function StudentHistoryScreen() {
   const [items, setItems] = useState<any[]>([]);
@@ -38,7 +38,7 @@ export default function StudentHistoryScreen() {
   }, []);
 
   const reportError = (error: unknown) =>
-    Alert.alert('Unable to load history', error instanceof Error ? error.message : 'Please try again.');
+    appAlert('Unable to load history', error instanceof Error ? error.message : 'Please try again.');
 
   useFocusEffect(useCallback(() => {
     load().catch(reportError).finally(() => setLoading(false));
